@@ -4,11 +4,11 @@ export const profile = {
   coordinates: '43.6532° N / 79.3832° W',
   heroImage: '/heroimage.png',
   heroImageAlt: 'Portrait of Eunice Gichuhi',
-  tagline: 'Materials engineering · Applied research · Data',
+  tagline: 'Data Science · Data Analytics · Data Engineering',
   introduction:
-    'I bring a nanotechnology engineering perspective to materials research, data analysis, and practical technology workflows.',
+    'I’m interested in transforming complex data into meaningful insights and building reliable, data-driven solutions.',
   about:
-    'With a background in nanotechnology engineering, I approach technical questions through materials, evidence, and practical constraints. My project work spans nanoparticle formulation, optical and microfluidic systems, biomaterials, and data-driven analysis; professional experience has also introduced me to IT operations and workflow improvement. I am interested in roles where careful engineering and clear analysis support useful real-world systems.',
+    'I hold a Bachelor of Science in Engineering Technology in Nanotechnology from the University of Waterloo. My engineering background shaped a technical, evidence-led approach to problem-solving, while experience in AI evaluation, data analysis, and workflow improvement has grown my focus toward data science, analytics, and engineering. I’m motivated by turning complex data into clear insights and practical, reliable solutions.',
   email: 'EUNICE.GWANJA@GMAIL.COM',
   linkedin: 'https://www.linkedin.com/in/eunicegichuhi',
   github: 'https://github.com/EGichuhi',
@@ -17,49 +17,50 @@ export const profile = {
 
 export const experience = [
   {
-    organization: 'Philip Morris International',
-    title: 'B2B IT Intern',
-    dates: 'Toronto, ON · April – August 2025',
-    highlights: ['4 internal and external platforms', '2 hours per week', '3 cross-functional teams', '7+ system issues', 'data workflows', 'business requirements', 'digital solutions', 'B2B digital tools', 'system testing', 'data accuracy', 'IT operations'],
+    organization: 'PHILIP MORRIS INTERNATIONAL',
+    location: 'Toronto, ON',
+    title: 'IT B2B Intern',
+    dates: '04/2025 – 08/2025',
+    highlights: ['300+ AI-generated outputs', '4 internal and external platforms', '60+ test cases', 'Qualtrics'],
     bullets: [
-      'Integrated data workflows across 4 internal and external platforms, reducing manual processing efforts by 2 hours per week.',
-      'Partnered with 3 cross-functional teams to assess business requirements, validate digital solutions, and resolve 7+ system issues, improving system performance and reliability.',
-      'Supported the implementation and optimization of B2B digital tools, helping streamline business processes and improve collaboration with external partners.',
-      'Assisted with system testing, troubleshooting, and documentation to support platform functionality, data accuracy, and efficient IT operations.',
+      'Supported AI solution evaluation by reviewing and validating 300+ AI-generated outputs through Qualtrics, assessing accuracy, consistency, and alignment with expected results.',
+      'Assisted with system integration and data flow validation across 4 internal and external platforms, identifying inconsistencies and supporting reliable information exchange.',
+      'Executed 60+ test cases to evaluate digital solution functionality, document issues, and support troubleshooting in collaboration with cross-functional teams.',
     ],
-    tools: ['Qualtrics', 'SAP / ERP data flows', 'JIRA', 'Confluence'],
+    tools: ['Qualtrics', 'AI evaluation', 'Data validation', 'System integration', 'Test cases'],
   },
   {
-    organization: 'Second Bind',
-    title: 'Operations Engineer & Technology Intern',
-    dates: 'January – April 2025',
-    highlights: ['3 recurring operational processes', '15%', 'automation solutions', 'workflow efficiency', 'process bottlenecks', 'AI-powered tools', 'manual intervention', 'workflow issues', 'reliability of automated processes'],
+    organization: 'SECOND BIND',
+    location: 'Toronto, ON',
+    title: 'Inventory Control and Operations Engineering Intern',
+    dates: '01/2025 – 03/2025',
+    highlights: ['2 workflow automations', '18%', 'ERPNext', '30,000+ product records'],
     bullets: [
-      'Implemented automation solutions for 3 recurring operational processes, reducing task completion time by 15% and improving workflow efficiency.',
-      'Analyzed existing workflows to identify process bottlenecks and opportunities for automation, supporting more efficient day-to-day operations.',
-      'Supported the development and testing of AI-powered tools to streamline repetitive tasks and reduce manual intervention.',
-      'Collaborated with cross-functional stakeholders to evaluate operational needs, troubleshoot workflow issues, and improve the reliability of automated processes.',
+      'Implemented 2 workflow automations to reduce repetitive manual tasks, improving operational efficiency and reducing processing time by 18%.',
+      'Utilized ERPNext to manage and analyze inventory data across 30,000+ product records, improving data accuracy, tracking, and operational visibility.',
+      'Supported the development and maintenance of structured data systems, improving information accessibility, workflow monitoring, and operational decision-making.',
     ],
-    tools: ['Operational technology', 'AI-powered automation'],
+    tools: ['ERPNext', 'Inventory analytics', 'Workflow automation', 'Process optimization'],
   },
   {
-    organization: 'TELUS International',
+    organization: 'TELUS INTERNATIONAL',
+    location: 'Remote',
     title: 'Data Analyst',
-    dates: 'Remote · January – June 2024',
-    highlights: ['98% protocol-adherence accuracy', 'SQL', 'Python', 'AI-generated outputs', 'structured data reviews', 'AI model performance', 'data quality'],
+    dates: '01/2024 – 06/2024',
+    highlights: ['98% accuracy', 'Python', 'SQL', 'AI-generated responses'],
     bullets: [
-      'Evaluated AI-generated responses against established quality guidelines, achieving 98% protocol-adherence accuracy across review tasks.',
-      'Used SQL and Python to analyze datasets, validate information, and identify inconsistencies in AI-generated outputs.',
-      'Conducted structured data reviews to identify errors, assess response quality, and support improvements in AI model performance.',
-      'Applied standardized evaluation criteria to maintain data quality, document findings, and support consistent assessment of AI-generated content.',
+      'Conducted detailed reviews of AI-generated responses across domains like media, sports, and news with a 98% accuracy rate in protocol adherence.',
+      'Enhanced reliability of user-facing responses by identifying and resolving AI output inconsistencies, reducing error rates.',
+      'Leveraged downtime to explore public company datasets, applying Python and SQL for data cleaning and analysis techniques, improving reporting accuracy and supporting data-driven insights.',
     ],
-    tools: ['SQL', 'Python'],
+    tools: ['Python', 'SQL', 'AI quality evaluation', 'Data cleaning', 'Data analysis'],
   },
   {
     organization: 'AmLive',
+    location: 'Hybrid',
     title: 'Data Engineering Intern',
-    dates: 'Hybrid · January – April 2023',
-    highlights: ['Python-based ETL workflows', '3 cross-functional teams', '4%', 'data integration', 'pipeline issues', 'MongoDB', 'data consistency and reliability', 'data pipelines', 'data quality issues'],
+    dates: '01/2023 – 04/2023',
+    highlights: ['Python-based ETL workflows', '4%', '3 cross-functional teams', 'data integration', 'MongoDB', 'data pipelines'],
     bullets: [
       'Developed and maintained Python-based ETL workflows, improving data processing efficiency by 4% through streamlined data transformation procedures.',
       'Collaborated with 3 cross-functional teams to support data integration, troubleshoot pipeline issues, and improve data accessibility.',
@@ -70,9 +71,76 @@ export const experience = [
   },
 ]
 
-export const projects = [
+export const education = {
+  institution: 'University of Waterloo',
+  degree: 'Bachelor of Science in Engineering Technology in Nanotechnology',
+  location: 'Waterloo, ON',
+  date: '06/2026',
+}
+
+export interface ProjectDetailSubsection {
+  heading: string
+  paragraphs?: string[]
+  bullets?: string[]
+}
+
+export interface ProjectDetailSection {
+  heading: string
+  paragraphs?: string[]
+  bullets?: string[]
+  subsections?: ProjectDetailSubsection[]
+}
+
+export interface PortfolioProject {
+  number: string
+  date?: string
+  category: string
+  title: string
+  summary: string
+  type: string
+  context: string
+  problem: string
+  approach: string
+  researchQuestion?: string
+  tools: string[]
+  findings: string
+  learning: string
+  detailSections?: ProjectDetailSection[]
+  visualLabel: string
+}
+
+export const projects: PortfolioProject[] = [
   {
     number: '01',
+    date: 'November 2024 – May 2025',
+    category: 'TEAM PROJECT',
+    title: 'Enhancing Public Transport Accessibility in Nairobi',
+    summary:
+      'Analyzed transportation datasets to identify accessibility barriers for individuals with disabilities and inform inclusive urban mobility recommendations.',
+    type: 'transport',
+    context:
+      'A team project exploring how transportation data can reveal accessibility barriers for individuals with disabilities across Nairobi.',
+    problem:
+      'Identify mobility barriers and translate transportation data into practical recommendations for more inclusive public transit.',
+    approach:
+      'Analyzed transportation datasets and applied data analytics to identify accessibility challenges and develop actionable recommendations.',
+    tools: ['Transportation datasets', 'Data analysis', 'Accessibility research', 'Data-driven recommendations'],
+    findings:
+      'The analysis developed actionable, data-driven recommendations to support more inclusive urban mobility.',
+    learning:
+      'The project connected data analysis with an applied public-interest challenge, emphasizing how evidence can support more accessible transportation systems.',
+    detailSections: [
+      {
+        heading: 'Project focus',
+        paragraphs: [
+          'Analyzed transportation datasets to identify accessibility barriers for individuals with disabilities across Nairobi, applying advanced data analytics to develop actionable, data-driven recommendations for inclusive urban mobility.',
+        ],
+      },
+    ],
+    visualLabel: 'Transit accessibility analysis',
+  },
+  {
+    number: '02',
     category: 'COMPUTATIONAL MATERIALS SCIENCE · MACHINE LEARNING · NANOBIOTECHNOLOGY · DRUG DELIVERY',
     title: 'Machine Learning-Guided Optimization of PLGA Nanoparticles for Breast Cancer Drug Delivery',
     summary:
@@ -266,7 +334,7 @@ export const projects = [
     visualLabel: 'Literature-to-model workflow',
   },
   {
-    number: '02',
+    number: '03',
     category: 'MATERIALS ENGINEERING · NANOMATERIALS · POLYMER FORMULATION · OPTICAL SYSTEMS',
     title: 'Development of a UCNP–PMMA Optical Upconversion Lens',
     summary:
@@ -427,7 +495,7 @@ export const projects = [
     visualLabel: '980 nm excitation and upconversion',
   },
   {
-    number: '03',
+    number: '04',
     category: 'MICROFLUIDICS · CAD · SIMULATION · EXPERIMENTAL VALIDATION',
     title: 'Microfluidic Device Design & Experimental Validation',
     summary:
@@ -447,7 +515,7 @@ export const projects = [
     visualLabel: 'Microchannel layout',
   },
   {
-    number: '04',
+    number: '05',
     category: 'UNDERGRADUATE RESEARCH · NANOTECHNOLOGY ENGINEERING · UNIVERSITY OF WATERLOO',
     title: 'Engineering Neural Scaffolds for Spinal Cord Regeneration',
     summary:
@@ -530,7 +598,7 @@ export const projects = [
     visualLabel: 'Neural scaffold concept',
   },
   {
-    number: '05',
+    number: '06',
     category: 'BIOMEDICAL ENGINEERING · BIOMATERIALS · BIOSENSING · MICROFLUIDICS',
     title: 'Continuous Biochemical Monitoring for Biomedical Applications',
     summary:
@@ -613,27 +681,23 @@ export const projects = [
 
 export const skillGroups = [
   {
-    title: 'Programming, data & machine learning',
-    items: ['Python', 'SQL', 'pandas', 'NumPy', 'scikit-learn', 'Jupyter', 'MongoDB', 'ETL & data processing', 'Feature engineering', 'Regression models', 'Model evaluation (R², MAE)', 'RDKit molecular descriptors'],
+    title: 'Programming & version control',
+    items: ['Python', 'SQL', 'Git'],
   },
   {
-    title: 'Materials & biomedical research',
-    items: ['Nanomaterials', 'PLGA formulation analysis', 'Polymer composites', 'Drug-delivery systems', 'Biomaterial scaffolds', 'Neural tissue engineering', 'Cell–material interactions', 'Scientific literature review'],
+    title: 'Data platforms & engineering',
+    items: ['MongoDB', 'Databricks', 'SAP/ERP Systems', 'ETL Processes', 'Data Extraction & Transformation', 'Data Cleaning & Validation', 'Apache Kafka'],
   },
   {
-    title: 'Biosensing & biomaterials',
-    items: ['Electrochemical biosensing', 'Aptamer-based sensing', 'Antifouling surface strategies', 'Blood-contacting materials', 'Biocompatibility considerations', 'Conceptual biomedical system design'],
+    title: 'Analytics & visualization',
+    items: ['Data Analysis & Visualization', 'Tableau', 'SciPy', 'Seaborn', 'MS Office Suite', 'Technical Documentation & Reporting'],
   },
   {
-    title: 'Optics, microfluidics & simulation',
-    items: ['Optical characterization', 'Geometric optics', 'Lens-system integration', 'Microfluidic design', 'AutoCAD', 'COMSOL Multiphysics', 'Simulation-to-experiment comparison'],
+    title: 'Machine learning',
+    items: ['Scikit-Learn', 'TensorFlow', 'PyTorch', 'XGBoost', 'CatBoost'],
   },
   {
-    title: 'Laboratory equipment',
-    items: ['Pipettes', 'Analytical balance', 'Magnetic stirrer / hot plate', 'Centrifuge', 'Sonicator', 'UV–Vis spectrophotometer', 'Fluorescence spectrometer', 'SEM', 'FTIR', 'DLS particle-size analyzer'],
-  },
-  {
-    title: 'Technology & operations',
-    items: ['SAP / ERP data flows', 'Qualtrics', 'AI-related workflows', 'Workflow automation', 'JIRA', 'Confluence'],
+    title: 'Automation & operations',
+    items: ['Process Optimization', 'AI Automation & Workflow Development'],
   },
 ]

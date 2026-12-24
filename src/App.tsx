@@ -11,11 +11,13 @@ import {
   Menu,
   X,
 } from 'lucide-react'
-import { experience, profile, projects, skillGroups } from './content'
+import { education, experience, profile, projects, skillGroups } from './content'
+import type { PortfolioProject } from './content'
 
 const navigation = [
   ['About', '#about'],
   ['Experience', '#experience'],
+  ['Education', '#education'],
   ['Projects', '#projects'],
   ['Skills', '#skills'],
   ['Contact', '#contact'],
@@ -32,7 +34,54 @@ function renderHighlightedText(text: string, highlights: string[] = []) {
   )
 }
 
+function ProjectDetails({ project }: { project: PortfolioProject }) {
+  return (
+    <>
+      <div className="project-core-details">
+        <div className="detail-block"><h4>Overview</h4><p>{project.context}</p></div>
+        <div className="detail-block"><h4>Engineering challenge</h4><p>{project.problem}</p></div>
+        {project.researchQuestion && <div className="detail-block"><h4>Research question</h4><p>{project.researchQuestion}</p></div>}
+        <div className="detail-block"><h4>Approach</h4><p>{project.approach}</p></div>
+        <div className="detail-block"><h4>Technical areas</h4><ul className="tag-list">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></div>
+        <div className="detail-block"><h4>Findings</h4><p>{project.findings}</p></div>
+        <div className="detail-block"><h4>Takeaway</h4><p>{project.learning}</p></div>
+      </div>
+      {project.detailSections?.map((section, sectionIndex) => (
+        <section className="project-detail-section" key={`${sectionIndex}-${section.heading}`}>
+          <h4>{section.heading}</h4>
+          {section.paragraphs?.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+          {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+          {section.subsections?.map((subsection, subsectionIndex) => (
+            <div className="detail-subsection" key={`${subsectionIndex}-${subsection.heading}`}>
+              <h5>{subsection.heading}</h5>
+              {subsection.paragraphs?.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+              {subsection.bullets && <ul>{subsection.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+            </div>
+          ))}
+        </section>
+      ))}
+    </>
+  )
+}
+
 function ProjectDiagram({ type }: { type: string }) {
+  if (type === 'transport') {
+    return (
+      <svg className="diagram-svg transport-svg" viewBox="0 0 520 246" role="img" aria-label="Transit routes and access points represented as a network">
+        <path className="transit-route" d="M56 185 142 131 231 153 319 82 456 103" />
+        <path className="transit-route transit-route-secondary" d="M93 58 142 131 204 208 319 82 398 42 456 103" />
+        <circle className="transit-stop" cx="56" cy="185" r="7" />
+        <circle className="transit-stop" cx="142" cy="131" r="9" />
+        <circle className="transit-stop transit-stop-highlight" cx="231" cy="153" r="11" />
+        <circle className="transit-stop" cx="319" cy="82" r="9" />
+        <circle className="transit-stop" cx="456" cy="103" r="7" />
+        <circle className="transit-stop" cx="93" cy="58" r="6" />
+        <circle className="transit-stop" cx="204" cy="208" r="6" />
+        <circle className="transit-stop" cx="398" cy="42" r="6" />
+        <text className="diagram-kicker" x="28" y="228">ROUTES / ACCESS / INSIGHT</text>
+      </svg>
+    )
+  }
   if (type === 'pipeline') {
     return (
       <svg className="diagram-svg pipeline-svg" viewBox="0 0 520 246" role="img" aria-label="Path from literature data through feature preparation to model exploration">
@@ -178,73 +227,57 @@ function App() {
 
       <main>
         <section className="hero" id="home" aria-labelledby="hero-title">
+          <video
+            className="hero-background-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            tabIndex={-1}
+            onLoadedMetadata={(event) => {
+              const video = event.currentTarget
+              video.playbackRate = 0.8
+              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause()
+            }}
+          >
+            <source src="/herovid.mp4" type="video/mp4" />
+          </video>
+          <div className="hero-shade" aria-hidden="true" />
           <div className="hero-copy">
-            <p className="eyebrow"><span className="status-dot" /> NANOTECHNOLOGY ENGINEERING · {profile.location.toUpperCase()}</p>
-            <h1 id="hero-title">Engineering<br /><em>Materials.</em><br />Building Intelligent<br className="desktop-break" /> Systems.</h1>
-            <p className="hero-deck">Nanotechnology Engineering <span>/</span> Materials Research <span>/</span> Data &amp; Machine Learning <span>/</span> Applied Systems</p>
+            <p className="hero-eyebrow"><span className="status-dot" /> PORTFOLIO <span className="hero-divider">/</span> {profile.location.toUpperCase()}</p>
+            <p className="hero-greeting">Hello, I’m</p>
+            <h1 id="hero-title">{profile.name}</h1>
+            <p className="hero-focus">Data Science <span>|</span> Data Analytics <span>|</span> Data Engineering</p>
             <p className="hero-intro">{profile.introduction}</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">Explore my work <ArrowDown size={16} /></a>
-              <a className="button button-text" href="#contact">Get in touch <ArrowUpRight size={16} /></a>
+              <a className="button button-text" href="#about">About me <ArrowUpRight size={16} /></a>
             </div>
-          </div>
-          <div className={`hero-visual ${profile.heroImage ? 'has-image' : ''}`}>
-            <div className="visual-topline"><span>FIG. 01</span><span>MATTER / DATA</span></div>
-            {profile.heroImage ? (
-              <img className="portfolio-image" src={profile.heroImage} alt={profile.heroImageAlt} />
-            ) : (
-              <svg className="hero-molecule" viewBox="0 0 500 470" role="img" aria-label="Molecular lattice of interconnected particles">
-              <defs>
-                <radialGradient id="core" cx="35%" cy="30%" r="70%">
-                  <stop offset="0" stopColor="#d1f2db" />
-                  <stop offset=".42" stopColor="#14b8a6" />
-                  <stop offset="1" stopColor="#0b5653" />
-                </radialGradient>
-                <radialGradient id="gold" cx="35%" cy="30%" r="70%">
-                  <stop offset="0" stopColor="#fff4c7" />
-                  <stop offset=".5" stopColor="#d4af37" />
-                  <stop offset="1" stopColor="#9a7920" />
-                </radialGradient>
-              </defs>
-              <g className="molecule-lines">
-                <path d="M95 116 179 78 252 130 337 83 414 136 386 224 439 301 362 361 271 340 197 398 119 340 66 257 113 192Z" />
-                <path d="M95 116 197 205 252 130 271 250 386 224 271 340 197 205 119 340M179 78 197 205 337 83 386 224 414 136M66 257 197 205 271 250 439 301M113 192 252 130 386 224 362 361" />
-                <path className="orbit-line" d="M85 256C91 153 174 87 269 94c99 7 165 91 157 180-7 87-91 143-188 137-96-6-159-70-153-155Z" />
-              </g>
-              <g className="molecule-nodes">
-                <circle cx="95" cy="116" r="12" /><circle cx="179" cy="78" r="8" className="node-gold" />
-                <circle cx="252" cy="130" r="15" /><circle cx="337" cy="83" r="9" className="node-gold" />
-                <circle cx="414" cy="136" r="12" /><circle cx="386" cy="224" r="17" />
-                <circle cx="439" cy="301" r="8" className="node-gold" /><circle cx="362" cy="361" r="13" />
-                <circle cx="271" cy="340" r="10" className="node-gold" /><circle cx="197" cy="398" r="15" />
-                <circle cx="119" cy="340" r="9" /><circle cx="66" cy="257" r="14" className="node-gold" />
-                <circle cx="113" cy="192" r="7" /><circle cx="197" cy="205" r="20" className="node-core" />
-                <circle cx="271" cy="250" r="11" className="node-gold" />
-              </g>
-              <circle className="molecule-glow" cx="197" cy="205" r="35" />
-              </svg>
-            )}
-            <div className="visual-caption"><span>{profile.name}</span><span>{profile.heroImage ? 'NANOTECHNOLOGY ENGINEERING' : 'Structure informs function.'}</span></div>
-            <div className="visual-coordinates">
-              {profile.coordinates.split(' / ').map((coordinate) => <span key={coordinate}>{coordinate}</span>)}
-            </div>
+            <div className="hero-status"><span>ENGINEERING FOUNDATIONS</span><span className="hero-status-line" /><span>DATA-DRIVEN SOLUTIONS</span></div>
           </div>
           <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
         </section>
 
         <section className="about section-wrap" id="about" aria-labelledby="about-title">
-          <div className="section-index"><span>01</span><span>PROFILE</span></div>
-          <div className="about-content">
-            <p className="eyebrow">A MATERIALS-FIRST POINT OF VIEW</p>
-            <h2 id="about-title">I work where <em>scientific questions</em> meet practical systems.</h2>
-            <p className="about-copy">{profile.about}</p>
-            <div className="about-facts">
-              <div><span className="fact-mark">01</span><span>Research<br />&amp; materials</span></div>
-              <div><span className="fact-mark">02</span><span>Data<br />&amp; intelligence</span></div>
-              <div><span className="fact-mark">03</span><span>Technology<br />&amp; operations</span></div>
+          <div className="section-index"><span>01</span><span>ABOUT</span></div>
+          <div className="about-layout">
+            <figure className="about-portrait">
+              <img src={profile.heroImage} alt={profile.heroImageAlt} loading="lazy" />
+              <figcaption><span>TORONTO, ON</span><span>ENGINEERING → DATA</span></figcaption>
+            </figure>
+            <div className="about-content">
+              <p className="eyebrow">ENGINEERING ROOTS, DATA-FOCUSED FUTURE</p>
+              <h2 id="about-title">A technical foundation for <em>better decisions.</em></h2>
+              <p className="about-copy">{profile.about}</p>
+              <div className="about-facts">
+                <div><span className="fact-mark">01</span><span>Nanotechnology<br />Engineering</span></div>
+                <div><span className="fact-mark">02</span><span>Evidence-led<br />problem-solving</span></div>
+                <div><span className="fact-mark">03</span><span>Data-driven<br />solutions</span></div>
+              </div>
             </div>
           </div>
-          <div className="about-aside"><span className="aside-rule" />UW<br />NANOTECH<br />ENGINEERING</div>
         </section>
 
         <section className="experience section-wrap" id="experience" aria-labelledby="experience-title">
@@ -259,13 +292,24 @@ function App() {
                 <article className="experience-item" key={item.organization}>
                   <div className="experience-marker"><span>{String(index + 1).padStart(2, '0')}</span></div>
                   <div className="experience-role">
-                    <div className="role-heading"><div><h3>{item.organization}</h3><p>{item.title}</p></div><time>{item.dates}</time></div>
-                    <ul className="role-description">
-                      {item.bullets.map((bullet) => (
-                        <li key={bullet}>{renderHighlightedText(bullet, item.highlights)}</li>
-                      ))}
-                    </ul>
-                    <ul className="tag-list" aria-label="Tools and focus areas">{item.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                    <details className="experience-details">
+                      <summary className="role-heading">
+                        <div>
+                          <h3>{item.organization}</h3>
+                          <p>{item.title}</p>
+                          <p className="role-location">{item.location}</p>
+                        </div>
+                        <time>{item.dates}</time>
+                      </summary>
+                      <div className="experience-content">
+                        <ul className="role-description">
+                          {item.bullets.map((bullet) => (
+                            <li key={bullet}>{renderHighlightedText(bullet, item.highlights)}</li>
+                          ))}
+                        </ul>
+                        <ul className="tag-list" aria-label="Tools and focus areas">{item.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                      </div>
+                    </details>
                   </div>
                 </article>
               ))}
@@ -273,12 +317,24 @@ function App() {
           </div>
         </section>
 
+        <section className="education section-wrap" id="education" aria-labelledby="education-title">
+          <div className="section-index"><span>03</span><span>EDUCATION</span></div>
+          <div className="education-card">
+            <div>
+              <p className="eyebrow">EDUCATION</p>
+              <h2 id="education-title">{education.institution}</h2>
+              <p>{education.degree}</p>
+            </div>
+            <div className="education-meta"><span>{education.location}</span><time>{education.date}</time></div>
+          </div>
+        </section>
+
         <section className="projects section-wrap" id="projects" aria-labelledby="projects-title">
-          <div className="section-index"><span>03</span><span>SELECTED WORK</span></div>
+          <div className="section-index"><span>04</span><span>ACADEMIC WORK</span></div>
           <div className="section-main">
             <div className="section-heading projects-heading">
-              <div><p className="eyebrow">QUESTIONS INTO WORKFLOWS</p><h2 id="projects-title">Projects</h2></div>
-              <p className="section-note">Materials, nanomedicine, biosensing, and microfluidic design.</p>
+              <div><p className="eyebrow">SELECTED UNIVERSITY &amp; TEAM WORK</p><h2 id="projects-title">Academic &amp; Engineering Projects</h2></div>
+              <p className="section-note">Applied engineering research and data-led problem-solving.</p>
             </div>
             <div className="project-list">
               {projects.map((project) => {
@@ -287,7 +343,7 @@ function App() {
                   <article className={`project-item ${isOpen ? 'project-open' : ''}`} key={project.number}>
                     <div className="project-art"><ProjectDiagram type={project.type} /><span className="art-label">{project.visualLabel}</span></div>
                     <div className="project-content">
-                      <div className="project-meta"><span>{project.number} / {project.category}</span></div>
+                      <div className="project-meta"><span>{project.category}</span>{project.date && <time>{project.date}</time>}</div>
                       <h3>{project.title}</h3>
                       <p className="project-summary">{project.summary}</p>
                       <button className="detail-toggle" type="button" aria-expanded={isOpen} aria-controls={`project-detail-${project.number}`} onClick={() => setActiveProject(isOpen ? null : project.number)}>
@@ -296,12 +352,7 @@ function App() {
                     </div>
                     {isOpen && (
                       <div className="project-detail" id={`project-detail-${project.number}`}>
-                        <div className="detail-block"><h4>Overview</h4><p>{project.context}</p></div>
-                        <div className="detail-block"><h4>Engineering challenge</h4><p>{project.problem}</p></div>
-                        <div className="detail-block"><h4>Approach</h4><p>{project.approach}</p></div>
-                        <div className="detail-block"><h4>Technical areas</h4><ul className="tag-list">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></div>
-                        <div className="detail-block"><h4>Findings</h4><p>{project.findings}</p></div>
-                        <div className="detail-block"><h4>Takeaway</h4><p>{project.learning}</p></div>
+                        <ProjectDetails project={project} />
                       </div>
                     )}
                     <span className="project-number">{project.number}</span>
@@ -313,7 +364,7 @@ function App() {
         </section>
 
         <section className="skills section-wrap" id="skills" aria-labelledby="skills-title">
-          <div className="section-index"><span>04</span><span>CAPABILITIES</span></div>
+          <div className="section-index"><span>05</span><span>CAPABILITIES</span></div>
           <div className="section-main">
             <div className="section-heading">
               <div><p className="eyebrow">TOOLS &amp; METHODS</p><h2 id="skills-title">Technical skills</h2></div>
@@ -332,11 +383,11 @@ function App() {
 
         <section className="contact" id="contact" aria-labelledby="contact-title">
           <div className="contact-grid">
-            <div className="contact-kicker"><span>05 / CONTACT</span><span>OPEN TO WHAT'S NEXT</span></div>
+            <div className="contact-kicker"><span>06 / CONTACT</span><span>OPEN TO WHAT'S NEXT</span></div>
             <div className="contact-main">
               <p className="eyebrow">LET'S CONNECT</p>
               <h2 id="contact-title">Good work starts<br />with a <em>good question.</em></h2>
-              <p className="contact-copy">I welcome conversations about engineering, applied research, data, and technology opportunities.</p>
+              <p className="contact-copy">I welcome conversations about data science, analytics, data engineering, and technology opportunities.</p>
               <div className="contact-links">
                 {profile.email && <a href={`mailto:${profile.email}`}><Mail size={17} />{profile.email}<ArrowUpRight size={15} /></a>}
                 {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17} />LinkedIn<ArrowUpRight size={15} /></a>}
