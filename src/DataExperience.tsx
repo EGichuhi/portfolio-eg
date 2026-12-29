@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Activity, Clock3, Globe2, MapPin, RefreshCw, ShieldCheck } from 'lucide-react'
 import './DataExperience.css'
 
@@ -358,6 +358,9 @@ function TrendChart({
 }
 
 function VisitorDataPanel() {
+  const panelRef = useRef<HTMLElement | null>(null)
+  const activityAtRef = useRef(Date.now())
+  const visitRecordedRef = useRef(false)
   const [now, setNow] = useState(() => new Date())
   const [screen, setScreen] = useState(() => ({
     width: window.screen.width,
@@ -371,6 +374,7 @@ function VisitorDataPanel() {
   const [interactions, setInteractions] = useState(0)
   const [currentSection, setCurrentSection] = useState('Home')
   const [visitedSections, setVisitedSections] = useState<string[]>(['Home'])
+  const [snapshotPassed, setSnapshotPassed] = useState(false)
   const [visitCount, setVisitCount] = useState(() => {
     try {
       const count = Number.parseInt(localStorage.getItem('portfolio-visit-count') || '0', 10)
@@ -386,6 +390,8 @@ function VisitorDataPanel() {
   const elapsedSeconds = Math.floor((now.getTime() - (window.performance.timeOrigin || Date.now())) / 1000)
 
   useEffect(() => {
+    if (visitRecordedRef.current) return
+    visitRecordedRef.current = true
     try {
       const nextCount = visitCount + 1
       localStorage.setItem('portfolio-visit-count', String(nextCount))
@@ -396,10 +402,14 @@ function VisitorDataPanel() {
   }, [])
 
   useEffect(() => {
+    const observeSnapshot = () => {
+      const bounds = panelRef.current?.getBoundingClientRect()
+      setSnapshotPassed(Boolean(bounds && bounds.bottom < window.innerHeight * 0.42))
+    }
     const timer = window.setInterval(() => {
       const timestamp = Date.now()
       setNow(new Date(timestamp))
-      if (document.visibilityState === 'visible' && timestamp - lastActivity.at <= 30_000) {
+      if (document.visibilityState === 'visible' && timestamp - activityAtRef.current <= 30_000) {
         setActiveSeconds((seconds) => seconds + 1)
       }
     }, 1000)
@@ -413,6 +423,7 @@ function VisitorDataPanel() {
       const timestamp = Date.now()
       if (timestamp - lastRecordedAt < 800) return
       lastRecordedAt = timestamp
+      activityAtRef.current = timestamp
       const labels: Record<string, string> = {
         pointerdown: 'Click or tap',
         keydown: 'Keyboard',
@@ -437,6 +448,7 @@ function VisitorDataPanel() {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       const depth = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 100
       setScrollDepth(Math.round(depth))
+      observeSnapshot()
 
       let nearest = 'home'
       let nearestDistance = Number.POSITIVE_INFINITY
@@ -474,7 +486,7 @@ function VisitorDataPanel() {
       document.removeEventListener('scroll', recordActivity)
       document.removeEventListener('visibilitychange', updateVisibility)
     }
-  }, [lastActivity.at])
+  }, [])
 
   const timeSpent = elapsedSeconds < 60
     ? `${elapsedSeconds}s`
@@ -495,7 +507,7 @@ function VisitorDataPanel() {
   ] as const
 
   return (
-    <section className="visitor-data-panel" aria-labelledby="visitor-data-title">
+    <section ref={panelRef} className="visitor-data-panel" aria-labelledby="visitor-data-title">
       <div className="visitor-panel-heading">
         <div>
           <p className="data-eyebrow"><span className="data-live-dot" /> YOUR VISIT, IN DATA</p>
@@ -563,6 +575,22 @@ function VisitorDataPanel() {
           })}
         </div>
       </div>
+      {snapshotPassed && (
+        <aside className="journey-dock" aria-label="Live portfolio journey">
+          <span className="journey-dock-dot" />
+          <div>
+            <small>YOUR JOURNEY</small>
+            <strong>{currentSection}</strong>
+          </div>
+          <div className="journey-dock-count">
+            <strong>{visitedSections.length}/{journeySteps.length}</strong>
+            <small>sections</small>
+          </div>
+          <div className="journey-dock-depth">
+            <span style={{ width: `${scrollDepth}%` }} />
+          </div>
+        </aside>
+      )}
     </section>
   )
 }
