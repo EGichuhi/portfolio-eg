@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { education, experience, profile, projects, skillGroups } from './content'
 import type { PortfolioProject } from './content'
+import DataExperience from './DataExperience'
 
 const navigation = [
   ['About', '#about'],
@@ -20,6 +21,7 @@ const navigation = [
   ['Education', '#education'],
   ['Projects', '#projects'],
   ['Skills', '#skills'],
+  ['Data Experience', '#data-experience'],
   ['Contact', '#contact'],
 ]
 
@@ -381,9 +383,11 @@ function App() {
           </div>
         </section>
 
+        <DataExperience />
+
         <section className="contact" id="contact" aria-labelledby="contact-title">
           <div className="contact-grid">
-            <div className="contact-kicker"><span>06 / CONTACT</span><span>OPEN TO WHAT'S NEXT</span></div>
+            <div className="contact-kicker"><span>07 / CONTACT</span><span>OPEN TO WHAT'S NEXT</span></div>
             <div className="contact-main">
               <p className="eyebrow">LET'S CONNECT</p>
               <h2 id="contact-title">Good work starts<br />with a <em>good question.</em></h2>
