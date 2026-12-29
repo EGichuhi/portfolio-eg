@@ -93,7 +93,6 @@ export interface ProjectDetailSection {
 
 export interface PortfolioProject {
   number: string
-  date?: string
   category: string
   title: string
   summary: string
@@ -112,7 +111,6 @@ export interface PortfolioProject {
 export const projects: PortfolioProject[] = [
   {
     number: '01',
-    date: 'November 2024 – May 2025',
     category: 'TEAM PROJECT',
     title: 'Enhancing Public Transport Accessibility in Nairobi',
     summary:

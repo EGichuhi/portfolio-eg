@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -64,6 +64,46 @@ function ProjectDetails({ project }: { project: PortfolioProject }) {
       ))}
     </>
   )
+}
+
+function CursorFollower() {
+  useEffect(() => {
+    if (
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return
+
+    const root = document.documentElement
+    const updateHoverState = (target: EventTarget | null) => {
+      const isInteractive = target instanceof Element && Boolean(target.closest('a, button, summary, [role="button"]'))
+      root.classList.toggle('cursor-hover', isInteractive)
+    }
+    const handlePointerMove = (event: PointerEvent) => {
+      root.style.setProperty('--cursor-x', `${event.clientX}px`)
+      root.style.setProperty('--cursor-y', `${event.clientY}px`)
+      root.classList.add('has-custom-cursor')
+      updateHoverState(event.target)
+    }
+    const handlePointerOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) {
+        root.classList.remove('has-custom-cursor', 'cursor-hover')
+        return
+      }
+      updateHoverState(event.relatedTarget)
+    }
+
+    document.addEventListener('pointermove', handlePointerMove)
+    document.addEventListener('pointerout', handlePointerOut)
+    return () => {
+      document.removeEventListener('pointermove', handlePointerMove)
+      document.removeEventListener('pointerout', handlePointerOut)
+      root.classList.remove('has-custom-cursor', 'cursor-hover')
+      root.style.removeProperty('--cursor-x')
+      root.style.removeProperty('--cursor-y')
+    }
+  }, [])
+
+  return <div className="cursor-follower" aria-hidden="true"><span className="cursor-ring" /><span className="cursor-dot" /></div>
 }
 
 function ProjectDiagram({ type }: { type: string }) {
@@ -205,6 +245,29 @@ function App() {
   const [activeProject, setActiveProject] = useState<string | null>(null)
   const [city, region] = profile.location.split(', ')
 
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const revealItems = document.querySelectorAll<HTMLElement>(
+      '.section-index, .section-heading, .about-portrait, .about-content, .experience-item, .education-card, .project-item, .skill-group, .data-experience-heading, .visitor-data-panel, .pulse-card, .daily-insight, .contact-grid > *',
+    )
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        currentObserver.unobserve(entry.target)
+      })
+    }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' })
+
+    revealItems.forEach((item, index) => {
+      item.classList.add('scroll-reveal')
+      item.style.setProperty('--reveal-delay', `${(index % 3) * 120}ms`)
+      observer.observe(item)
+    })
+
+    return () => observer.disconnect()
+  }, [])
+
   const closeMenu = () => setMenuOpen(false)
 
   return (
@@ -345,7 +408,7 @@ function App() {
                   <article className={`project-item ${isOpen ? 'project-open' : ''}`} key={project.number}>
                     <div className="project-art"><ProjectDiagram type={project.type} /><span className="art-label">{project.visualLabel}</span></div>
                     <div className="project-content">
-                      <div className="project-meta"><span>{project.category}</span>{project.date && <time>{project.date}</time>}</div>
+                      <div className="project-meta"><span>{project.category}</span></div>
                       <h3>{project.title}</h3>
                       <p className="project-summary">{project.summary}</p>
                       <button className="detail-toggle" type="button" aria-expanded={isOpen} aria-controls={`project-detail-${project.number}`} onClick={() => setActiveProject(isOpen ? null : project.number)}>
@@ -409,6 +472,7 @@ function App() {
         <nav aria-label="Footer navigation">{navigation.map(([label, href]) => <a href={href} key={label}>{label}</a>)}</nav>
         <span className="copyright">© {new Date().getFullYear()} {profile.name}</span>
       </footer>
+      <CursorFollower />
     </>
   )
 }
