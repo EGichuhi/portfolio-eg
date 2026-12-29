@@ -358,7 +358,6 @@ function TrendChart({
 }
 
 function VisitorDataPanel() {
-  const panelRef = useRef<HTMLElement | null>(null)
   const activityAtRef = useRef(Date.now())
   const visitRecordedRef = useRef(false)
   const [now, setNow] = useState(() => new Date())
@@ -374,7 +373,7 @@ function VisitorDataPanel() {
   const [interactions, setInteractions] = useState(0)
   const [currentSection, setCurrentSection] = useState('Home')
   const [visitedSections, setVisitedSections] = useState<string[]>(['Home'])
-  const [snapshotPassed, setSnapshotPassed] = useState(false)
+  const [journeyDockActive, setJourneyDockActive] = useState(false)
   const [visitCount, setVisitCount] = useState(() => {
     try {
       const count = Number.parseInt(localStorage.getItem('portfolio-visit-count') || '0', 10)
@@ -403,8 +402,17 @@ function VisitorDataPanel() {
 
   useEffect(() => {
     const observeSnapshot = () => {
-      const bounds = panelRef.current?.getBoundingClientRect()
-      setSnapshotPassed(Boolean(bounds && bounds.bottom < window.innerHeight * 0.42))
+      const about = document.getElementById('about')?.getBoundingClientRect()
+      const dataExperience = document.getElementById('data-experience')?.getBoundingClientRect()
+      const contact = document.getElementById('contact')?.getBoundingClientRect()
+      const isAfterAbout = Boolean(about && about.top < window.innerHeight * 0.55)
+      const isInDataExperience = Boolean(
+        dataExperience &&
+        dataExperience.top < window.innerHeight * 0.55 &&
+        dataExperience.bottom > window.innerHeight * 0.55,
+      )
+      const isInContact = Boolean(contact && contact.top < window.innerHeight * 0.55)
+      setJourneyDockActive(isAfterAbout && !isInDataExperience && !isInContact)
     }
     const timer = window.setInterval(() => {
       const timestamp = Date.now()
@@ -507,7 +515,7 @@ function VisitorDataPanel() {
   ] as const
 
   return (
-    <section ref={panelRef} className="visitor-data-panel" aria-labelledby="visitor-data-title">
+    <section className="visitor-data-panel" aria-labelledby="visitor-data-title">
       <div className="visitor-panel-heading">
         <div>
           <p className="data-eyebrow"><span className="data-live-dot" /> YOUR VISIT, IN DATA</p>
@@ -575,7 +583,7 @@ function VisitorDataPanel() {
           })}
         </div>
       </div>
-      {snapshotPassed && (
+      {journeyDockActive && (
         <aside className="journey-dock" aria-label="Live portfolio journey">
           <span className="journey-dock-dot" />
           <div>
