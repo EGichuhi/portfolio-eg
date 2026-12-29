@@ -25,6 +25,94 @@ const navigation = [
   ['Contact', '#contact'],
 ]
 
+function FloatingJourney() {
+  const [active, setActive] = useState(false)
+  const [current, setCurrent] = useState('About')
+  const [visited, setVisited] = useState<string[]>(['About'])
+  const [depth, setDepth] = useState(0)
+
+  useEffect(() => {
+    const sections = [
+      ['home', 'Home'],
+      ['about', 'About'],
+      ['experience', 'Experience'],
+      ['education', 'Education'],
+      ['projects', 'Projects'],
+      ['skills', 'Skills'],
+      ['data-experience', 'Data Experience'],
+      ['contact', 'Contact'],
+    ] as const
+
+    const updateJourney = () => {
+      const triggerLine = window.innerHeight * 0.55
+      const about = document.getElementById('about')?.getBoundingClientRect()
+      const dataExperience = document.getElementById('data-experience')?.getBoundingClientRect()
+      const inFloatingRange = Boolean(
+        about &&
+        about.top < triggerLine &&
+        dataExperience &&
+        dataExperience.top > triggerLine,
+      )
+      setActive(inFloatingRange)
+
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      setDepth(scrollable > 0 ? Math.round(Math.min(100, Math.max(0, window.scrollY / scrollable * 100))) : 100)
+
+      let nearestId = 'about'
+      let nearestDistance = Number.POSITIVE_INFINITY
+      sections.forEach(([id]) => {
+        const element = document.getElementById(id)
+        if (!element) return
+        const distance = Math.abs(element.getBoundingClientRect().top - triggerLine)
+        if (distance < nearestDistance) {
+          nearestDistance = distance
+          nearestId = id
+        }
+      })
+      const nearestName = sections.find(([id]) => id === nearestId)?.[1] ?? 'About'
+      setCurrent(nearestName)
+      setVisited((previous) => previous.includes(nearestName) ? previous : [...previous, nearestName])
+    }
+
+    updateJourney()
+    window.addEventListener('scroll', updateJourney, { passive: true })
+    window.addEventListener('resize', updateJourney)
+    return () => {
+      window.removeEventListener('scroll', updateJourney)
+      window.removeEventListener('resize', updateJourney)
+    }
+  }, [])
+
+  if (!active) return null
+
+  return (
+    <aside className="floating-journey" aria-label="Live section journey">
+      <div className="floating-journey-heading">
+        <span>YOUR JOURNEY</span>
+        <strong>{visited.length} sections reached</strong>
+      </div>
+      <div className="floating-journey-track">
+        {[
+          ['About', '01'],
+          ['Experience', '02'],
+          ['Education', '03'],
+          ['Projects', '04'],
+          ['Skills', '05'],
+        ].map(([name, number]) => (
+          <span
+            className={`floating-journey-step ${visited.includes(name) ? 'is-reached' : ''} ${current === name ? 'is-current' : ''}`}
+            key={name}
+            title={name}
+          >
+            {number}
+          </span>
+        ))}
+      </div>
+      <div className="floating-journey-progress"><span style={{ width: `${depth}%` }} /></div>
+    </aside>
+  )
+}
+
 function renderHighlightedText(text: string, highlights: string[] = []) {
   if (!highlights.length) return text
 
@@ -472,6 +560,7 @@ function App() {
         <nav aria-label="Footer navigation">{navigation.map(([label, href]) => <a href={href} key={label}>{label}</a>)}</nav>
         <span className="copyright">© {new Date().getFullYear()} {profile.name}</span>
       </footer>
+      <FloatingJourney />
       <CursorFollower />
     </>
   )

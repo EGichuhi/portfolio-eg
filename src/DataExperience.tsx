@@ -373,7 +373,6 @@ function VisitorDataPanel() {
   const [interactions, setInteractions] = useState(0)
   const [currentSection, setCurrentSection] = useState('Home')
   const [visitedSections, setVisitedSections] = useState<string[]>(['Home'])
-  const [journeyDockActive, setJourneyDockActive] = useState(false)
   const [visitCount, setVisitCount] = useState(() => {
     try {
       const count = Number.parseInt(localStorage.getItem('portfolio-visit-count') || '0', 10)
@@ -401,19 +400,6 @@ function VisitorDataPanel() {
   }, [])
 
   useEffect(() => {
-    const observeSnapshot = () => {
-      const about = document.getElementById('about')?.getBoundingClientRect()
-      const dataExperience = document.getElementById('data-experience')?.getBoundingClientRect()
-      const contact = document.getElementById('contact')?.getBoundingClientRect()
-      const isAfterAbout = Boolean(about && about.top < window.innerHeight * 0.55)
-      const isInDataExperience = Boolean(
-        dataExperience &&
-        dataExperience.top < window.innerHeight * 0.55 &&
-        dataExperience.bottom > window.innerHeight * 0.55,
-      )
-      const isInContact = Boolean(contact && contact.top < window.innerHeight * 0.55)
-      setJourneyDockActive(isAfterAbout && !isInDataExperience && !isInContact)
-    }
     const timer = window.setInterval(() => {
       const timestamp = Date.now()
       setNow(new Date(timestamp))
@@ -456,7 +442,6 @@ function VisitorDataPanel() {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       const depth = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 100
       setScrollDepth(Math.round(depth))
-      observeSnapshot()
 
       let nearest = 'home'
       let nearestDistance = Number.POSITIVE_INFINITY
@@ -583,22 +568,6 @@ function VisitorDataPanel() {
           })}
         </div>
       </div>
-      {journeyDockActive && (
-        <aside className="journey-dock" aria-label="Live portfolio journey">
-          <span className="journey-dock-dot" />
-          <div>
-            <small>YOUR JOURNEY</small>
-            <strong>{currentSection}</strong>
-          </div>
-          <div className="journey-dock-count">
-            <strong>{visitedSections.length}/{journeySteps.length}</strong>
-            <small>sections</small>
-          </div>
-          <div className="journey-dock-depth">
-            <span style={{ width: `${scrollDepth}%` }} />
-          </div>
-        </aside>
-      )}
     </section>
   )
 }
