@@ -3,7 +3,6 @@ import { Activity, Clock3, Globe2, MapPin, RefreshCw, ShieldCheck } from 'lucide
 import './DataExperience.css'
 
 const WEATHER_REFRESH_INTERVAL_MS = 15 * 60 * 1000
-const AIR_REFRESH_INTERVAL_MS = 60 * 60 * 1000
 const CURRENCY_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000
 const CURRENCY_CODES = ['CAD', 'EUR', 'GBP', 'JPY'] as const
 const DEFAULT_STATION = { name: 'Toronto, ON', latitude: 43.6532, longitude: -79.3832 }
@@ -25,17 +24,6 @@ type WeatherData = {
     humidity: number | null
     windSpeed: number | null
     weatherCode: number
-  }
-  hourly: DataPoint[]
-}
-
-type AirData = {
-  timezoneAbbreviation: string
-  current: {
-    time: string
-    aqi: number
-    pm25: number | null
-    pm10: number | null
   }
   hourly: DataPoint[]
 }
@@ -104,30 +92,6 @@ function parseWeather(payload: unknown): WeatherData {
   }
 }
 
-function parseAirQuality(payload: unknown): AirData {
-  const root = asRecord(payload)
-  const current = asRecord(root?.current)
-  const aqi = asNumber(current?.us_aqi)
-  const currentTime = asString(current?.time)
-  const hourly = asRecord(root?.hourly)
-  const hourlyPoints = readPoints(hourly?.time, Array.isArray(hourly?.us_aqi) ? hourly.us_aqi : [], (time) => time.slice(11, 16))
-
-  if (!current || aqi === null || !currentTime || !hourlyPoints.length) {
-    throw new Error('The air-quality provider returned incomplete readings.')
-  }
-
-  return {
-    timezoneAbbreviation: asString(root?.timezone_abbreviation) ?? '',
-    current: {
-      time: currentTime,
-      aqi,
-      pm25: asNumber(current.pm2_5),
-      pm10: asNumber(current.pm10),
-    },
-    hourly: hourlyPoints,
-  }
-}
-
 function parseCurrencies(payload: unknown, startDate: string, endDate: string): CurrencyData {
   const root = asRecord(payload)
   const rates = asRecord(root?.rates)
@@ -169,14 +133,6 @@ async function loadWeatherData(station: Station, signal: AbortSignal): Promise<W
   parameters.set('hourly', 'temperature_2m')
   parameters.set('forecast_days', '1')
   return parseWeather(await fetchJson(`https://api.open-meteo.com/v1/forecast?${parameters}`, signal))
-}
-
-async function loadAirData(station: Station, signal: AbortSignal): Promise<AirData> {
-  const parameters = stationParameters(station)
-  parameters.set('current', 'pm2_5,pm10,us_aqi')
-  parameters.set('hourly', 'us_aqi')
-  parameters.set('forecast_days', '1')
-  return parseAirQuality(await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?${parameters}`, signal))
 }
 
 async function loadCurrencyData(signal: AbortSignal): Promise<CurrencyData> {
@@ -265,15 +221,6 @@ function weatherDescription(code: number): string {
     99: 'Thunderstorm with heavy hail',
   }
   return descriptions[code] ?? `Weather code ${code}`
-}
-
-function airQualityDescription(aqi: number): string {
-  if (aqi <= 50) return 'Good'
-  if (aqi <= 100) return 'Moderate'
-  if (aqi <= 150) return 'Sensitive groups'
-  if (aqi <= 200) return 'Unhealthy'
-  if (aqi <= 300) return 'Very unhealthy'
-  return 'Hazardous'
 }
 
 function formatRate(value: number, code: CurrencyCode): string {
@@ -419,6 +366,19 @@ function VisitorDataPanel() {
   }))
   const [lastActivity, setLastActivity] = useState({ label: 'Reading', at: Date.now() })
   const [isVisible, setIsVisible] = useState(document.visibilityState === 'visible')
+  const [activeSeconds, setActiveSeconds] = useState(0)
+  const [scrollDepth, setScrollDepth] = useState(0)
+  const [interactions, setInteractions] = useState(0)
+  const [currentSection, setCurrentSection] = useState('Home')
+  const [visitedSections, setVisitedSections] = useState<string[]>(['Home'])
+  const [visitCount, setVisitCount] = useState(() => {
+    try {
+      const count = Number.parseInt(localStorage.getItem('portfolio-visit-count') || '0', 10)
+      return Number.isFinite(count) ? count : 0
+    } catch {
+      return 0
+    }
+  })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unavailable'
   const language = navigator.languages?.[0] || navigator.language || 'Unavailable'
   const device = screen.viewport < 768 ? 'Mobile' : screen.viewport < 1100 ? 'Tablet' : 'Desktop'
@@ -426,7 +386,23 @@ function VisitorDataPanel() {
   const elapsedSeconds = Math.floor((now.getTime() - (window.performance.timeOrigin || Date.now())) / 1000)
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    try {
+      const nextCount = visitCount + 1
+      localStorage.setItem('portfolio-visit-count', String(nextCount))
+      setVisitCount(nextCount)
+    } catch {
+      // The panel remains fully functional when browser storage is unavailable.
+    }
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const timestamp = Date.now()
+      setNow(new Date(timestamp))
+      if (document.visibilityState === 'visible' && timestamp - lastActivity.at <= 30_000) {
+        setActiveSeconds((seconds) => seconds + 1)
+      }
+    }, 1000)
     const updateScreen = () => setScreen({
       width: window.screen.width,
       height: window.screen.height,
@@ -443,28 +419,80 @@ function VisitorDataPanel() {
         scroll: 'Scrolling',
       }
       setLastActivity({ label: labels[event.type] ?? 'Reading', at: timestamp })
+      if (event.type === 'pointerdown' || event.type === 'keydown') {
+        setInteractions((count) => count + 1)
+      }
     }
-    const updateVisibility = () => setIsVisible(document.visibilityState === 'visible')
+    const sectionNames: Record<string, string> = {
+      home: 'Home',
+      about: 'About',
+      experience: 'Experience',
+      education: 'Education',
+      projects: 'Projects',
+      skills: 'Skills',
+      'data-experience': 'Data Experience',
+      contact: 'Contact',
+    }
+    const updateJourney = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      const depth = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 100
+      setScrollDepth(Math.round(depth))
+
+      let nearest = 'home'
+      let nearestDistance = Number.POSITIVE_INFINITY
+      Object.keys(sectionNames).forEach((id) => {
+        const element = document.getElementById(id)
+        if (!element) return
+        const distance = Math.abs(element.getBoundingClientRect().top - window.innerHeight * 0.28)
+        if (distance < nearestDistance) {
+          nearestDistance = distance
+          nearest = id
+        }
+      })
+      const name = sectionNames[nearest]
+      setCurrentSection(name)
+      setVisitedSections((sections) => sections.includes(name) ? sections : [...sections, name])
+    }
+    const updateVisibility = () => {
+      setIsVisible(document.visibilityState === 'visible')
+      if (document.visibilityState === 'visible') updateJourney()
+    }
 
     window.addEventListener('resize', updateScreen)
+    window.addEventListener('scroll', updateJourney, { passive: true })
     document.addEventListener('pointerdown', recordActivity, { passive: true })
     document.addEventListener('keydown', recordActivity)
     document.addEventListener('scroll', recordActivity, { passive: true })
     document.addEventListener('visibilitychange', updateVisibility)
+    updateJourney()
     return () => {
       window.clearInterval(timer)
       window.removeEventListener('resize', updateScreen)
+      window.removeEventListener('scroll', updateJourney)
       document.removeEventListener('pointerdown', recordActivity)
       document.removeEventListener('keydown', recordActivity)
       document.removeEventListener('scroll', recordActivity)
       document.removeEventListener('visibilitychange', updateVisibility)
     }
-  }, [])
+  }, [lastActivity.at])
 
   const timeSpent = elapsedSeconds < 60
     ? `${elapsedSeconds}s`
     : `${Math.floor(elapsedSeconds / 60)}m ${elapsedSeconds % 60}s`
   const activity = !isVisible ? 'Tab in background' : idle ? 'Idle' : lastActivity.label
+  const activeTime = activeSeconds < 60
+    ? `${activeSeconds}s`
+    : `${Math.floor(activeSeconds / 60)}m ${activeSeconds % 60}s`
+  const journeySteps = [
+    ['Home', '01'],
+    ['About', '02'],
+    ['Experience', '03'],
+    ['Education', '04'],
+    ['Projects', '05'],
+    ['Skills', '06'],
+    ['Data Experience', '07'],
+    ['Contact', '08'],
+  ] as const
 
   return (
     <section className="visitor-data-panel" aria-labelledby="visitor-data-title">
@@ -483,16 +511,16 @@ function VisitorDataPanel() {
           <small>{timeZone}</small>
         </article>
         <article className="visitor-metric">
-          <span className="visitor-metric-icon"><Globe2 size={15} /></span>
-          <span className="visitor-metric-label">BROWSER LANGUAGE</span>
-          <strong>{language}</strong>
-          <small>Browser preference</small>
+          <span className="visitor-metric-icon"><Activity size={15} /></span>
+          <span className="visitor-metric-label">ACTIVE ENGAGEMENT</span>
+          <strong>{activeTime}</strong>
+          <small>{interactions} interactions · {activity}</small>
         </article>
         <article className="visitor-metric">
           <span className="visitor-metric-icon"><Activity size={15} /></span>
-          <span className="visitor-metric-label">DEVICE PROFILE</span>
-          <strong>{device}</strong>
-          <small>Screen {screen.width} × {screen.height}px</small>
+          <span className="visitor-metric-label">SCROLL DEPTH</span>
+          <strong>{scrollDepth}%</strong>
+          <small>{scrollDepth >= 90 ? 'Nearly complete journey' : 'Exploring the portfolio'}</small>
         </article>
         <article className="visitor-metric">
           <span className="visitor-metric-icon"><Clock3 size={15} /></span>
@@ -500,12 +528,40 @@ function VisitorDataPanel() {
           <strong>{timeSpent}</strong>
           <small>Since this page opened</small>
         </article>
+        <article className="visitor-metric">
+          <span className="visitor-metric-icon"><Globe2 size={15} /></span>
+          <span className="visitor-metric-label">YOUR JOURNEY</span>
+          <strong>{currentSection}</strong>
+          <small>{visitedSections.length} sections reached</small>
+        </article>
         <article className="visitor-metric visitor-activity">
           <span className="visitor-metric-icon"><Activity size={15} /></span>
-          <span className="visitor-metric-label">LIVE SESSION ACTIVITY</span>
-          <strong><span className={`activity-indicator ${!isVisible || idle ? 'activity-idle' : ''}`} />{activity}</strong>
-          <small>Observed locally, in real time</small>
+          <span className="visitor-metric-label">LOCAL VISITS</span>
+          <strong><span className={`activity-indicator ${!isVisible || idle ? 'activity-idle' : ''}`} />{visitCount === 1 ? 'First visit' : `Visit ${visitCount}`}</strong>
+          <small>{device} · {screen.width} × {screen.height}px</small>
         </article>
+      </div>
+      <div className="journey-visual" aria-label={`Portfolio journey: ${scrollDepth}% explored`}>
+        <div className="journey-heading">
+          <div>
+            <span>LIVE EXPLORATION MAP</span>
+            <strong>{visitedSections.length} / {journeySteps.length} sections reached</strong>
+          </div>
+          <p>{scrollDepth}% explored</p>
+        </div>
+        <div className="journey-track">
+          <div className="journey-progress" style={{ width: `${scrollDepth}%` }} />
+          {journeySteps.map(([name, number]) => {
+            const reached = visitedSections.includes(name)
+            const current = currentSection === name
+            return (
+              <div className={`journey-step ${reached ? 'is-reached' : ''} ${current ? 'is-current' : ''}`} key={name}>
+                <span>{number}</span>
+                <strong>{name}</strong>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
@@ -549,44 +605,6 @@ function WeatherCard({
           <DataSource
             href="https://open-meteo.com/"
             name="Open-Meteo"
-            updated={`Data ${formatSourceTime(state.data.current.time, state.data.timezoneAbbreviation)}`}
-          />
-        </>
-      )}
-    </article>
-  )
-}
-
-function AirQualityCard({ state, onRetry }: { state: RequestState<AirData>; onRetry: () => void }) {
-  return (
-    <article className="pulse-card air-card">
-      <div className="pulse-card-heading">
-        <div><p className="data-eyebrow">02 / AIR QUALITY</p><h4>Air, measured.</h4></div>
-        <span className="pulse-card-code">US AQI</span>
-      </div>
-      {state.status === 'loading' && <LoadingState />}
-      {state.status === 'error' && <ErrorState message={state.message} onRetry={onRetry} />}
-      {state.status === 'ready' && (
-        <>
-          <div className="aqi-reading">
-            <strong>{state.data.current.aqi}</strong>
-            <span className={`aqi-category aqi-${state.data.current.aqi > 150 ? 'elevated' : state.data.current.aqi > 50 ? 'moderate' : 'good'}`}>
-              {airQualityDescription(state.data.current.aqi)}
-            </span>
-          </div>
-          <p className="aqi-caption">United States Air Quality Index · lower is cleaner</p>
-          <div className="air-pollutants">
-            <span>PM2.5 <strong>{state.data.current.pm25 === null ? '—' : `${state.data.current.pm25.toFixed(1)} µg/m³`}</strong></span>
-            <span>PM10 <strong>{state.data.current.pm10 === null ? '—' : `${state.data.current.pm10.toFixed(1)} µg/m³`}</strong></span>
-          </div>
-          <TrendChart
-            points={state.data.hourly}
-            label="hourly air quality index"
-            formatValue={(value) => `${value} AQI`}
-          />
-          <DataSource
-            href="https://open-meteo.com/en/docs/air-quality-api"
-            name="Open-Meteo Air Quality"
             updated={`Data ${formatSourceTime(state.data.current.time, state.data.timezoneAbbreviation)}`}
           />
         </>
@@ -750,9 +768,7 @@ function VisitorDataExperience() {
   const [locationPending, setLocationPending] = useState(false)
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>('CAD')
   const loadWeather = useCallback((signal: AbortSignal) => loadWeatherData(station, signal), [station])
-  const loadAir = useCallback((signal: AbortSignal) => loadAirData(station, signal), [station])
   const [weather, refreshWeather] = useLiveResource(loadWeather, WEATHER_REFRESH_INTERVAL_MS)
-  const [air, refreshAir] = useLiveResource(loadAir, AIR_REFRESH_INTERVAL_MS)
   const [currencies, refreshCurrencies] = useLiveResource(loadCurrencyData, CURRENCY_REFRESH_INTERVAL_MS)
 
   const requestLocation = () => {
@@ -770,7 +786,7 @@ function VisitorDataExperience() {
           longitude: Math.round(coords.longitude * 100) / 100,
         })
         setLocationPending(false)
-        setLocationMessage('Approximate coordinates were sent to Open-Meteo for weather and air-quality lookups only. This site does not store them.')
+        setLocationMessage('Approximate coordinates were sent to Open-Meteo for weather lookups only. This site does not store them.')
       },
       (error) => {
         setLocationPending(false)
@@ -787,10 +803,9 @@ function VisitorDataExperience() {
 
   const refreshAll = () => {
     refreshWeather()
-    refreshAir()
     refreshCurrencies()
   }
-  const isRefreshing = weather.status === 'loading' || air.status === 'loading' || currencies.status === 'loading'
+  const isRefreshing = weather.status === 'loading' || currencies.status === 'loading'
 
   return (
     <section className="data-experience" id="data-experience" aria-labelledby="data-experience-title">
@@ -811,7 +826,7 @@ function VisitorDataExperience() {
             <div>
               <p className="data-eyebrow">GLOBAL DATA PULSE / 03 FEEDS</p>
               <h3 id="global-pulse-title">The world, <em>in motion.</em></h3>
-              <p>Live public feeds. Weather refreshes every 15 min, air hourly and exchange rates every 6 hours while this tab is open.</p>
+              <p>Live public feeds. Weather refreshes every 15 min and exchange rates every 6 hours while this tab is open.</p>
             </div>
             <button type="button" className="pulse-refresh" onClick={refreshAll} disabled={isRefreshing}>
               <RefreshCw size={14} className={isRefreshing ? 'refresh-spinning' : ''} />
@@ -820,7 +835,6 @@ function VisitorDataExperience() {
           </div>
           <div className="pulse-grid">
             <WeatherCard state={weather} station={station.name} onRetry={refreshWeather} />
-            <AirQualityCard state={air} onRetry={refreshAir} />
             <CurrencyCard
               state={currencies}
               selected={selectedCurrency}
@@ -833,10 +847,10 @@ function VisitorDataExperience() {
               <MapPin size={14} />
               {locationPending ? 'Waiting for permission…' : station.name === DEFAULT_STATION.name ? 'Use my location' : 'Update my location'}
             </button>
-            <span>Opt in to share rounded coordinates with Open-Meteo for weather and air quality; this site does not store them.</span>
+            <span>Opt in to share rounded coordinates with Open-Meteo for weather; this site does not store them.</span>
             {locationMessage && <p role="status">{locationMessage}</p>}
           </div>
-          <p className="pulse-privacy"><Globe2 size={13} /> Weather and air quality default to Toronto. No location is requested unless you opt in.</p>
+          <p className="pulse-privacy"><Globe2 size={13} /> Weather defaults to Toronto. No location is requested unless you opt in.</p>
 
           <DailyInsight state={currencies} selected={selectedCurrency} onRetry={refreshCurrencies} />
         </section>
